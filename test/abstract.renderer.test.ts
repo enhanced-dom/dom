@@ -267,6 +267,22 @@ describe('abstract dom diff', () => {
     })
   })
 
+  test('unkeyed same-tag siblings are paired in order', () => {
+    const ast = (a: string, b: string): IAbstractNode => ({
+      tag: 'div',
+      children: [
+        { tag: 'span', attributes: { id: a } },
+        { tag: 'span', attributes: { id: b } },
+      ],
+    })
+
+    const result = new AbstractDomDiff().diff(ast('c', 'd'), ast('a', 'b'))
+    expect(result).toEqual([
+      { path: '/children#0.id', type: AbstractDomOperationType.MODIFY, data: 'c' },
+      { path: '/children#1.id', type: AbstractDomOperationType.MODIFY, data: 'd' },
+    ])
+  })
+
   /* eslint-disable @typescript-eslint/naming-convention */
   describe('_key attribute mapping', () => {
     test('default tag bakes _key into SECTION_ID attribute', () => {

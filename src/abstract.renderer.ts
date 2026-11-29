@@ -246,9 +246,10 @@ export class AbstractDomDiff {
               const matchedChildren: Record<number, number> = {}
               const childrenToInsert: number[] = []
               currNodeChildren.forEach((c, idx) => {
-                const matchedPrevChild = prevNodeChildren.find((pc, pidx) => AbstractDomDiff.areMatching(c, pc) && !matchedChildren[pidx])
-                if (matchedPrevChild) {
-                  matchedChildren[prevNodeChildren.indexOf(matchedPrevChild)] = idx
+                // matchedChildren values can be 0, so test for presence, not truthiness
+                const pidx = prevNodeChildren.findIndex((pc, i) => matchedChildren[i] === undefined && AbstractDomDiff.areMatching(c, pc))
+                if (pidx >= 0) {
+                  matchedChildren[pidx] = idx
                 } else {
                   childrenToInsert.push(idx)
                 }
